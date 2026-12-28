@@ -114,6 +114,38 @@ class Release(Temporary):
         for path in (self.tmp / "report.pdf", REPORT.with_suffix(".pdf")):
             self.assertTrue(path.read_bytes().startswith(b"%PDF-"))
 
+    def test_stable_release_consistency(self):
+        import re
+        manifest = json.loads((ROOT / "plugin.json").read_text())
+        version = manifest["version"]
+        self.assertRegex(version, r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+        notes = ROOT / "docs/releases" / f"{version}.md"
+        for p in (ROOT / "README.md", ROOT / "docs/releasing.md", notes):
+            body = p.read_text()
+            self.assertIn(f"v{version}", body)
+            self.assertNotRegex(body, r"\d+\.\d+\.\d+-(?:alpha|beta|rc)\b")
+            for ref in re.findall(r"\]\(([^)]+)\)", body):
+                base = ref.split("#", 1)[0]
+                if base and "://" not in base:
+                    self.assertTrue((p.parent / base).is_file(), ref)
+        self.assertIn(f"## {version} ", (ROOT / "CHANGELOG.md").read_text())
+        for p in (ROOT / "README.md", notes):
+            for stem in (NAME, NAME + "-plugin"):
+                self.assertIn(f"{stem}-{version}.zip", p.read_text())
+        workflow = yaml_read((ROOT / ".github/workflows/validate.yml").read_text())
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        steps = workflow["jobs"]["validate"]["steps"]
+        for step in steps:
+            if "uses" in step:
+                self.assertRegex(step["uses"], r"@[0-9a-f]{40}$")
+
+    def test_stale_archive_rejected(self):
+        old = self.write(NAME + "-0.9.0.zip", "previous build")
+        error = run(PY, "-B", ROOT / "tools/package.py", "--out", self.tmp, ok=False)
+        self.assertIn("Other release archives", error)
+        self.assertEqual(old.read_text(), "previous build")
+        self.assertFalse((self.tmp / "SHA256SUMS").exists())
+
 
 class Workflow(Temporary):
     def setUp(self):
@@ -134,6 +166,28 @@ class Workflow(Temporary):
 
     def cli(self, name, *args, ok=True):
         return run(PY, "-B", SCRIPTS / (name + ".py"), *args, ok=ok)
+
+    def test_extracted_installations(self):
+        out = self.tmp / "packages"
+        run(PY, "-B", ROOT / "tools/package.py", "--out", out)
+        archives = sorted(out.glob("*.zip"))
+        self.assertEqual(len(archives), 2)
+        for archive in archives:
+            with self.subTest(archive=archive.name):
+                plugin = "-plugin-" in archive.name
+                install = self.tmp / ("plugin" if plugin else "standalone")
+                with ZipFile(archive) as z:
+                    z.extractall(install)
+                if plugin:
+                    self.assertEqual((install / "plugin.json").read_bytes(), (ROOT / "plugin.json").read_bytes())
+                skill = (install / "skills" if plugin else install) / NAME
+                self.assertEqual(list(install.rglob("SKILL.md")), [skill / "SKILL.md"])
+                result = self.tmp / archive.stem
+                run(PY, "-B", skill / "scripts/scan.py", *self.base, "--out", result)
+                self.assertIn("login.py\tsource\thash", (result / "hits.tsv").read_text())
+                for tool in ("render", "keys", "recovery", "webcheck", "tools"):
+                    run(PY, "-B", skill / "scripts" / (tool + ".py"), "--help")
+        self.assertEqual(run(*self.git, "status", "--porcelain"), "")
 
     def test_snapshot_and_go_checksum(self):
         self.write("demo/login.py", "changed locally\n")
