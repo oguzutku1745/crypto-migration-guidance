@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "crypto-migration-guidance",
+  "version": "1.0.0-rc.26",
+  "description": "Trace cryptographic choices in a Git revision and plan a migration with source references, rollout steps and retirement checks.",
+  "author": {
+    "name": "oguzutku1745",
+    "url": "https://github.com/oguzutku1745"
+  },
+  "repository": "https://github.com/oguzutku1745/crypto-migration-guidance",
+  "license": "Apache-2.0",
+  "keywords": ["cryptography", "migration", "post-quantum", "crypto-agility"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Crypto Migration Guidance",
+        "shortDescription": "Plan cryptographic migrations",
+        "longDescription": "Review a Git revision without running its code. Trace each algorithm to the code that uses it, identify constraints and outline a staged migration. Produce PDF, HTML and Markdown reports with cited evidence and proposed checks. Requires Git, Python and ReportLab.",
+        "developerName": "oguzutku1745",
+        "websiteURL": "https://github.com/oguzutku1745/crypto-migration-guidance",
+        "defaultPrompt": [
+          "Review this repository at HEAD and prepare a cryptographic migration guide with source references.",
+          "Which cryptographic changes can we start now, and which require a provider or device update?"
+        ]
+      }
+    }
+  }
+}

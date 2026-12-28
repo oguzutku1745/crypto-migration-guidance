@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cryptographic Migration Guidance"
+  short_description: "Review crypto dependencies and migration choices"
+  default_prompt: "Use $crypto-migration-guidance to review this repository and its dependencies and produce a read-only, evidence-based migration report."
