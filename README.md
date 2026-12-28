@@ -1,10 +1,10 @@
 # Cryptographic Migration Guidance
 
-[Example PDF](examples/realworld/report.pdf) · [Read the report](examples/realworld/report.md) · [Release notes](docs/releases/1.0.0-rc.26.md) · [Security](SECURITY.md)
+[Example PDF](examples/realworld/report.pdf) · [Read the report](examples/realworld/report.md) · [Release notes](docs/releases/1.0.0.md) · [Security](SECURITY.md)
 
 A Codex skill for engineers planning a cryptographic migration. It traces a decision to the code that makes it, identifies what must remain compatible, and proposes an order for changing readers, writers and keys.
 
-**Release candidate 1.0.0-rc.26** · Apache-2.0 · Git and Python 3.11+ · ReportLab for PDF output
+**v1.0.0** · Apache-2.0 · Git and Python 3.11+ · ReportLab for PDF output
 
 ## What a report looks like
 
@@ -51,20 +51,20 @@ Start Codex from the activated environment, or tell it the absolute path to the 
 
 ### From a ZIP
 
-Download both archives and `SHA256SUMS` from the same [release](https://github.com/oguzutku1745/crypto-migration-guidance/releases) when available, or [build locally](#validate-and-package). Check the files before installing.
+Download both archives and `SHA256SUMS` from the same [release](https://github.com/oguzutku1745/crypto-migration-guidance/releases), or [build locally](#validate-and-package). Check the files before installing.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
 ```
 
-- **Standalone skill** — extract `crypto-migration-guidance-1.0.0-rc.26.zip` into an empty staging directory. Move the enclosed folder into `~/.agents/skills/` after checking for an existing installation.
-- **OpenAI plugin** — import `crypto-migration-guidance-plugin-1.0.0-rc.26.zip` through a host that supports plugin ZIPs, or extract it into a [local plugin marketplace](https://developers.openai.com/plugins/build/plugins). The archive contains the root manifest, license and skill. It has no connector, server or lifecycle hook.
+- **Standalone skill** — extract `crypto-migration-guidance-1.0.0.zip` into an empty staging directory. Move the enclosed folder into `~/.agents/skills/` after checking for an existing installation.
+- **OpenAI plugin** — import `crypto-migration-guidance-plugin-1.0.0.zip` through a host that supports plugin ZIPs, or extract it into a [local plugin marketplace](https://developers.openai.com/plugins/build/plugins). The archive contains the root manifest, license and skill. It has no connector, server or lifecycle hook.
 
 Neither ZIP bundles Python packages. In the Python environment used by the host, install the renderer with `python3 -m pip install reportlab==4.4.9`. Keep a backup outside the skill search path before replacing an older copy.
 
 ## Use it
 
-Open the repository you want to review. In Codex, invoke the skill explicitly.
+Open the repository you want to review. In Codex, invoke the standalone skill as shown below. For the plugin installation, select the namespaced entry `$crypto-migration-guidance:crypto-migration-guidance` in the skill picker.
 
 ```text
 Use $crypto-migration-guidance to review the current Git commit.
@@ -105,7 +105,7 @@ python3 skills/crypto-migration-guidance/scripts/scan.py \
 printf 'Inventory saved in %s\n' "$out"
 ```
 
-`hits.tsv` maps files to cryptographic terms. `deps.tsv` records candidate packages and versions. The agent then follows callers, checks sources and writes findings. Running the scanner alone produces only those two inventories.
+`hits.tsv` maps files to cryptographic terms. `deps.tsv` records possible dependencies and their versions. The agent then follows callers, checks sources and writes findings. Running the scanner alone produces only those two inventories.
 
 ## Review and privacy
 
@@ -118,7 +118,7 @@ See the [workflow](skills/crypto-migration-guidance/SKILL.md), [evidence format]
 
 ## Validate and package
 
-From the activated environment, run the same core checks as CI.
+From the activated environment, use a clean checkout or move earlier ZIPs out of `dist/`. Run the core CI checks.
 
 ```sh
 python3 -m pip install PyYAML==6.0.3
@@ -127,6 +127,6 @@ python3 tools/package.py
 (cd dist && shasum -a 256 -c SHA256SUMS)
 ```
 
-The [workflow](.github/workflows/validate.yml) runs on pushes, pull requests and manual dispatch. Tests use disposable Git repositories and require no model credentials. The Python 3.12 job saves review artifacts. Publishing a release is a separate manual step.
+The [workflow](.github/workflows/validate.yml) runs on pushes, pull requests and manual dispatch. Tests use disposable Git repositories and require no model credentials. The Python 3.12 job also checks the public revision and saves the release archives, checksums and example for review. Publishing a release is a separate manual step.
 
 [Changelog](CHANGELOG.md) · [Maintainer checklist](docs/releasing.md) · [Apache License 2.0](LICENSE)

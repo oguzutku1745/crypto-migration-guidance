@@ -34,11 +34,26 @@ jobs:
           (cd dist && sha256sum --check SHA256SUMS)
           python tools/example.py
           git diff --exit-code
-      - name: Save candidate files for manual review
+      - name: Verify example ranges against the public Git commit
+        if: matrix.python == '3.12'
+        env:
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          demo="$RUNNER_TEMP/realworld.git"
+          git init --bare --quiet "$demo"
+          git -C "$demo" fetch --no-tags --depth=1 https://github.com/realworld-apps/golang-gin-realworld-example-app.git de2be2ab883217c609a22b3872f200d9fad9cfb9
+          python tools/example.py --repo "$demo"
+      - name: Identify release files
+        if: matrix.python == '3.12'
+        id: release
+        run: |
+          version=$(python -c 'import json; print(json.load(open("plugin.json"))["version"])')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Save release files for manual review
         if: matrix.python == '3.12'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: crypto-migration-guidance-candidate
+          name: crypto-migration-guidance-v${{ steps.release.outputs.version }}
           path: |
             dist/*.zip
             dist/SHA256SUMS

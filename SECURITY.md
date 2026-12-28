@@ -2,7 +2,7 @@
 
 ## Supported version
 
-Report issues against the latest release candidate on the 1.0 line. Include the exact commit or archive checksum. Earlier candidates are useful for reproducing regressions. There is no separate backport commitment.
+Report security issues against the latest stable 1.0.x release. Include the version and exact commit or archive checksum. If the problem affects an older version, say whether it also occurs on the current release. There is no separate backport commitment.
 
 ## Report privately
 

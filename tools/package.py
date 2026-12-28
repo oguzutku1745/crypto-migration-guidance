@@ -53,6 +53,9 @@ def build(out):
     plugin = {"plugin.json": manifest.read_bytes(), "LICENSE": (ROOT / "LICENSE").read_bytes()}
     plugin.update({"skills/" + n: b for n, b in skill.items()})
     assets = {f"{NAME}-{version}.zip": skill, f"{NAME}-plugin-{version}.zip": plugin}
+    stale = sorted(p.name for p in out.glob(f"{NAME}-*.zip") if p.name not in assets)
+    if stale:
+        raise ValueError(f"Use a clean output directory. Other release archives found: {stale}")
     sums = []
     for filename, entries in assets.items():
         path = out / filename

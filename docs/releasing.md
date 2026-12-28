@@ -1,10 +1,17 @@
-# Maintainer release checklist
+# Stable release checklist
 
-1. Confirm ownership, licensing and the public display name. Enable [GitHub private reporting](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository) and check the link in the security policy from a second account.
-2. Confirm that the version in `plugin.json`, changelog, release notes and archive names agree. Read the diff of the skill, including the scripts. Update the package inventory deliberately when files change.
-3. Start from a clean checkout. Follow the [validation steps](../README.md#validate-and-package). Regenerate the example and inspect every PDF page and source link. Verify the public revision with `tools/example.py --repo` and a local clone.
-4. Require the GitHub Actions matrix to pass for the exact release commit. Download the candidate artifacts from that run. Verify the checksum file and inspect both archive listings. The example and private review evidence must stay outside both ZIPs.
-5. In GitHub Releases, create a draft for the reviewed commit. Use tag `v1.0.0-rc.26`, mark it as a pre-release and attach the two ZIPs plus `SHA256SUMS`. Adapt the [draft notes](releases/1.0.0-rc.26.md) using absolute links to the tagged commit.
-6. Test the plugin ZIP in a compatible host with the documented runtime. Check discovery, one public example and output location. Obtain maintainer approval before publishing. Directory submission is a separate process with its own identity, validation and review requirements.
+## Prepare the revision
 
-Archive hashes verify consistency with the provided checksum list. Record or sign the checksum through a trusted channel if publisher authentication is required. Rebuilds on different compression libraries can differ. Compare extracted files when checking source equivalence.
+1. Check the manifest, README, changelog, [release notes](releases/1.0.0.md) and archive names against version `1.0.0`. Review licensing and the publisher name.
+2. Confirm that [private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository) is enabled. Verify the form in [SECURITY.md](../SECURITY.md) from a second account.
+3. Follow the [validation steps](../README.md#validate-and-package) in a fresh checkout. Inspect every example PDF page, open the source links and run `python3 tools/example.py --repo /path/to/realworld` against the pinned Git objects.
+4. Install each distribution separately in a clean host. Check that the expected skill appears exactly once, then run the inventory and render the public example outside the source tree.
+
+## Prepare the GitHub release
+
+1. Wait for all three Python jobs on the exact commit intended for release. If a branch was merged, use the successful run for the resulting commit on main.
+2. Download `crypto-migration-guidance-v1.0.0` from that run. Inspect both archive listings and verify `SHA256SUMS` in the extracted directory. Keep the two ZIPs and their checksum list from the same build.
+3. Create a draft with the title **Cryptographic Migration Guidance v1.0.0** and target the verified commit. Use tag `v1.0.0` and leave the pre-release checkbox clear. Paste the versioned release notes and attach both ZIPs and `SHA256SUMS`. Do not attach private evidence or the outer Actions artifact.
+4. Publish only after maintainer approval. Download and verify the published assets, then check the tagged documentation links. Plugin directory submission has a separate review process.
+
+Checksums show consistency with the supplied list. Keep a trusted copy or sign the list separately when publisher authentication is needed. Different compression libraries can produce different archive hashes for identical files.

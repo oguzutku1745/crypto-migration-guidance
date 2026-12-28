@@ -1,18 +1,19 @@
 # Changelog
 
-## 1.0.0-rc.26 · Release candidate
+## 1.0.0 · First stable release
 
-[Release notes](docs/releases/1.0.0-rc.26.md)
+[Release notes](docs/releases/1.0.0.md)
 
-### Changes from rc.25
+### Migration reports
 
-- Key and recovery verdicts now include review IDs derived from the commit, table row, finding and corresponding evidence. Changed inputs invalidate the affected verdicts.
-- The scanner records all runtime locations, including later stages in a build file. The runtime checker rejects missing stages, duplicate assignments and inconsistent version pairs.
-- Go module checksums ending in `/go.mod` map to the underlying module version.
-- Report validation requires a decision for every distinct locked package version and checks for incomplete migration rows.
+- Trace cryptographic decisions to a fixed Git revision. Each finding identifies the current method, a proposed replacement, the first action, compatibility requirements and retirement checks.
+- Account for locked dependency versions and each pinned runtime stage, including later stages of a container build.
+- Record protocol constraints, key ownership, recovery prerequisites and limits of the available evidence.
+- Detect stale key and recovery verdicts when the commit, finding or supporting evidence changes.
+- Render PDF, HTML and Markdown from the same report draft.
 
 ### Distribution
 
-- Added standalone and OpenAI-compatible plugin builds, SHA-256 checksums and a GitHub Actions workflow.
-- Added a scoped RealWorld Go + Gin example in Markdown, HTML and PDF.
-- Added installation instructions, Apache-2.0 licensing and a private reporting policy.
+- Build standalone and OpenAI plugin ZIPs from one source directory, with SHA-256 checksums.
+- Validate package contents, extracted installations and the public Go + Gin example in CI.
+- Provide installation instructions, an Apache-2.0 license and a private reporting policy.
