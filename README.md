@@ -102,7 +102,7 @@ rev="$(git -C "$target" rev-parse --verify 'HEAD^{commit}')"
 out="$(mktemp -d)"
 python3 skills/crypto-migration-guidance/scripts/scan.py \
   --repo "$target" --revision "$rev" --out "$out"
-printf 'Inventory saved in %s\\n' "$out"
+printf 'Inventory saved in %s\n' "$out"
 ```
 
 `hits.tsv` maps files to cryptographic terms. `deps.tsv` records candidate packages and versions. The agent then follows callers, checks sources and writes findings. Running the scanner alone produces only those two inventories.
